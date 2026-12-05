@@ -1,3 +1,9 @@
+@import url("../assets/ss_soapy_hands.css");
+
+html {
+	font-family: "SS Soapy Hands";
+}
+
 #skip-link {
 	position: absolute;
 	top: -3em;
@@ -8,8 +14,15 @@
 	top: 0;
 }
 
+a {
+	text-decoration: none;
+	color: #eeeeee;
+}
 
-a,
 a:visited {
 	color: #eeeeee;
+}
+
+a:hover {
+	text-decoration: underline;
 }

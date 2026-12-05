@@ -348,30 +348,41 @@ public static class HtmlBuilderExtensions
 		}
 		public HtmlBuilder DefaultFooter()
 		{
-			using (builder.Footer())
+			using IDisposable _ = builder.Footer();
+
+			using (builder.Block("section", id: "footer-links"))
 			{
-				using (builder.Block("section", id: "footer-links"))
+				ReadOnlySpan<FooterLink> links =
+				[
+					new("roadmap", "/roadmap", "Learn more about the roadmap that the OwlDomain organisation will be following."),
+						new("about", "/about", "Learn more about the OwlDomain organisation."),
+						new("people", "/about/people", "Learn more about the people involved in the OwlDomain organisation."),
+						new("contact", "/contact", "Learn more about how you can get in touch with the OwlDomain organisation."),
+						new("github", "https://github.com/owl-domain", "The OwlDomain organisation GitHub page. (External Link)", IsExternal: true)
+				];
+
+				foreach (FooterLink link in links)
 				{
-					ReadOnlySpan<FooterLink> links =
-					[
-						new("Roadmap", "/roadmap", "Learn more about the roadmap that the OwlDomain organisation will be following."),
-						new("About", "/about", "Learn more about the OwlDomain organisation."),
-						new("People", "/about/people", "Learn more about the people involved in the OwlDomain organisation."),
-						new("Contact", "/contact", "Learn more about how you can get in touch with the OwlDomain organisation."),
-						new("GitHub", "https://github.com/owl-domain", "The OwlDomain organisation GitHub page. (External Link)", IsExternal: true)
-					];
+					string? target = link.IsExternal ? "_blank" : null;
 
-					foreach (FooterLink link in links)
-					{
-						string? target = link.IsExternal ? "_blank" : null;
+					using (builder.Span("a", href: link.Link, title: link.Title, target: target))
+						builder.Text.Write(link.Text);
 
-						using (builder.Span("a", href: link.Link, title: link.Title, target: target))
-							builder.Text.Write(link.Text);
-
-						builder.Text.WriteLine();
-					}
+					builder.Text.WriteLine();
 				}
 			}
+
+			using (builder.Span("p", id: "copyright"))
+			{
+				int year = DateTime.UtcNow.Year;
+
+				if (year is 2026)
+					builder.Text.Write("© OwlDomain 2026");
+				else
+					builder.Text.Write($"© OwlDomain 2026 - {year}");
+			}
+
+			builder.Text.WriteLine();
 
 			return builder;
 		}
