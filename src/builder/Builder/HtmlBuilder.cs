@@ -56,6 +56,8 @@ public sealed class HtmlBuilder : IDisposable
 	#endregion
 }
 
+public readonly record struct FooterLink(string Text, string Link, string Title, bool IsExternal = false);
+
 public static class HtmlBuilderExtensions
 {
 	extension(HtmlBuilder builder)
@@ -121,10 +123,83 @@ public static class HtmlBuilderExtensions
 			builder.Text.WriteLine($"<!-- {comment} -->");
 			return builder;
 		}
-		public IDisposable Block(string tag)
+		public IDisposable Block(string tag, string? id = null, ReadOnlySpan<string> classes = default)
 		{
-			builder.Text.WriteLine($"<{tag}>");
-			return builder.Text.Indented(writer => writer.WriteLine($"</{tag}>"));
+			Dictionary<string, string?> attributes = [];
+
+			void TryAdd(string? value, [CallerArgumentExpression(nameof(value))] string? name = null)
+			{
+				Guard.IsNotNull(name);
+
+				if (value.IsWhiteSpace())
+					return;
+
+				attributes.Add(name, value);
+			}
+
+			TryAdd(id);
+
+			if (classes.Length > 0)
+				TryAdd(string.Join(", ", classes), "class");
+
+			return builder.Block(tag, attributes);
+		}
+		public IDisposable Block(string tag, Dictionary<string, string?> attributes) => builder.Element(tag, attributes, isBlock: true);
+		public IDisposable Span(
+			string tag,
+			string? id = null,
+			ReadOnlySpan<string> classes = default,
+			string? title = null,
+			string? href = null,
+			string? target = null)
+		{
+			Dictionary<string, string?> attributes = [];
+
+			void TryAdd(string? value, [CallerArgumentExpression(nameof(value))] string? name = null)
+			{
+				Guard.IsNotNull(name);
+
+				if (value.IsWhiteSpace())
+					return;
+
+				attributes.Add(name, value);
+			}
+
+			TryAdd(id);
+			if (classes.Length > 0)
+				TryAdd(string.Join(", ", classes), "class");
+
+			TryAdd(title);
+			TryAdd(href);
+			TryAdd(target);
+
+			return builder.Span(tag, attributes);
+		}
+		public IDisposable Span(string tag, Dictionary<string, string?> attributes) => builder.Element(tag, attributes, isBlock: false);
+		public IDisposable Element(string tag, Dictionary<string, string?> attributes, bool isBlock)
+		{
+			builder.Text.Write($"<{tag}");
+
+			foreach (KeyValuePair<string, string?> pair in attributes)
+			{
+				if (pair.Value.IsWhiteSpace())
+					continue;
+
+				builder.Text.Write($" {pair.Key}=\"{pair.Value.AttributeEncoded}\"");
+			}
+
+			if (isBlock)
+				builder.Text.WriteLine(">");
+			else
+				builder.Text.Write(">");
+
+			return builder.Text.Indented(writer =>
+			{
+				if (isBlock)
+					writer.WriteLine($"</{tag}>");
+				else
+					writer.Write($"</{tag}>");
+			});
 		}
 		public IDisposable Preamble()
 		{
@@ -209,6 +284,18 @@ public static class HtmlBuilderExtensions
 
 			return builder;
 		}
+		public HtmlBuilder Styles(params ReadOnlySpan<string> stylesheets)
+		{
+			builder.Text.WriteLine();
+			builder.Comment("Stylesheets");
+
+			builder.HeadLink(href: "/styles/core.css", rel: "stylesheet");
+
+			foreach (string link in stylesheets)
+				builder.HeadLink(href: link, rel: "stylesheet");
+
+			return builder;
+		}
 		public IDisposable DefaultPreamble(string title, string description)
 		{
 			IDisposable preamble = builder.Preamble();
@@ -218,12 +305,16 @@ public static class HtmlBuilderExtensions
 					.AntiFlashBang()
 					.Title(title)
 					.Description(description)
-					.Icon();
-
-
+					.Icon()
+					.Styles();
 			}
 
 			IDisposable body = builder.Body();
+
+			using (builder.Span("a", href: "#content", id: "skip-link"))
+				builder.Text.Write("Skip to main content.");
+
+			builder.Text.WriteLine();
 
 			return builder.Text.Defer(_ =>
 			{
@@ -236,6 +327,61 @@ public static class HtmlBuilderExtensions
 			builder.Text.WriteLine();
 			return builder.Block("body");
 		}
+		public IDisposable Header()
+		{
+			builder.Text.WriteLine();
+			return builder.Block("header");
+		}
+		public HtmlBuilder DefaultHeader()
+		{
+			using (builder.Header())
+			{
+
+			}
+
+			return builder;
+		}
+		public IDisposable Footer()
+		{
+			builder.Text.WriteLine();
+			return builder.Block("footer");
+		}
+		public HtmlBuilder DefaultFooter()
+		{
+			using (builder.Footer())
+			{
+				using (builder.Block("section", id: "footer-links"))
+				{
+					ReadOnlySpan<FooterLink> links =
+					[
+						new("Roadmap", "/roadmap", "Learn more about the roadmap that the OwlDomain organisation will be following."),
+						new("About", "/about", "Learn more about the OwlDomain organisation."),
+						new("People", "/about/people", "Learn more about the people involved in the OwlDomain organisation."),
+						new("Contact", "/contact", "Learn more about how you can get in touch with the OwlDomain organisation."),
+						new("GitHub", "https://github.com/owl-domain", "The OwlDomain organisation GitHub page. (External Link)", IsExternal: true)
+					];
+
+					foreach (FooterLink link in links)
+					{
+						string? target = link.IsExternal ? "_blank" : null;
+
+						using (builder.Span("a", href: link.Link, title: link.Title, target: target))
+							builder.Text.Write(link.Text);
+
+						builder.Text.WriteLine();
+					}
+				}
+			}
+
+			return builder;
+		}
+#pragma warning disable CS0028
+		public IDisposable Main()
+		{
+			builder.Text.WriteLine();
+			return builder.Block("main", id: "content");
+		}
+#pragma warning restore CS0028
 		#endregion
 	}
 }

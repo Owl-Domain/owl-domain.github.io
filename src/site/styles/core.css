@@ -1,0 +1,15 @@
+#skip-link {
+	position: absolute;
+	top: -3em;
+	background: #171717;
+}
+
+#skip-link:focus {
+	top: 0;
+}
+
+
+a,
+a:visited {
+	color: #eeeeee;
+}

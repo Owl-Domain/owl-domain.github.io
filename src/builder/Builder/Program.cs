@@ -26,7 +26,12 @@ class Program
 		Directory.CreateDirectory(output);
 
 		CopyGeneralAssets(input, output);
+
 		BuildHomepage(input, output);
+		BuildAbout(input, output);
+		BuildPeople(input, output);
+		BuildRoadmap(input, output);
+		BuildContact(input, output);
 	}
 	private static void CopyGeneralAssets(string input, string output)
 	{
@@ -34,18 +39,52 @@ class Program
 		{
 			relativeOutput ??= relativeInput;
 
-			string fullInput = Path.Combine(input, "assets", relativeInput);
-			string fullOutput = Path.Combine(output, "assets", relativeOutput);
+			string fullInput = Path.Combine(input, relativeInput);
+			string fullOutput = Path.Combine(output, relativeOutput);
 
 			string? directory = Path.GetDirectoryName(fullOutput);
 			if (directory is not null)
 				Directory.CreateDirectory(directory);
 
-			File.Copy(fullInput, fullOutput, overwrite: true);
+
+			if (Directory.Exists(fullInput))
+			{
+				foreach (string asset in GetAllowedAssets(fullInput))
+				{
+					string relative = Path.GetRelativePath(fullInput, asset);
+					string output = Path.Combine(fullOutput, relative);
+
+					string? outputDirectory = Path.GetDirectoryName(output);
+					if (outputDirectory is not null)
+						Directory.CreateDirectory(outputDirectory);
+
+					File.Copy(asset, output);
+				}
+			}
+			else
+				File.Copy(fullInput, fullOutput, overwrite: true);
 		}
 
-		Copy("icon.png");
+		Copy("assets/icon.png");
+		Copy("assets/logo.svg");
+		Copy("assets/ss_soapy_hands.css");
+		Copy("assets/ss_soapy_hands");
+
+		Copy("styles/core.css");
 	}
+	private static IEnumerable<string> GetAllowedAssets(string directory)
+	{
+		foreach (string asset in Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories))
+		{
+			string ext = Path.GetExtension(asset);
+
+			if (ext is ".css" or ".svg" or ".woff" or ".woff2")
+				yield return asset;
+		}
+	}
+	#endregion
+
+	#region Page functions
 	private static void BuildHomepage(string input, string output)
 	{
 		using (HtmlBuilder builder = new(output, "index.html"))
@@ -53,7 +92,72 @@ class Program
 			title: "OwlDomain",
 			description: "An organisation dedicated to improving the world, and our quality of life."))
 		{
+			builder.DefaultHeader();
+			using (builder.Main())
+			{
 
+			}
+			builder.DefaultFooter();
+		}
+	}
+	private static void BuildAbout(string input, string output)
+	{
+		using (HtmlBuilder builder = new(output, "about/index.html"))
+		using (builder.DefaultPreamble(
+			title: "OwlDomain - About",
+			description: "Learn more about the OwlDomain organisation."))
+		{
+			builder.DefaultHeader();
+			using (builder.Main())
+			{
+
+			}
+			builder.DefaultFooter();
+		}
+	}
+	private static void BuildPeople(string input, string output)
+	{
+		using (HtmlBuilder builder = new(output, "about/people/index.html"))
+		using (builder.DefaultPreamble(
+			title: "OwlDomain - People",
+			description: "Learn more about the people involved in the OwlDomain organisation."))
+		{
+			builder.DefaultHeader();
+			using (builder.Main())
+			{
+
+			}
+			builder.DefaultFooter();
+		}
+	}
+	private static void BuildRoadmap(string input, string output)
+	{
+		using (HtmlBuilder builder = new(output, "roadmap/index.html"))
+		using (builder.DefaultPreamble(
+			title: "OwlDomain - Roadmap",
+			description: "Learn more about the roadmap that the OwlDomain organisation will be following."))
+		{
+			builder.DefaultHeader();
+			using (builder.Main())
+			{
+
+			}
+			builder.DefaultFooter();
+		}
+	}
+	private static void BuildContact(string input, string output)
+	{
+		using (HtmlBuilder builder = new(output, "contact/index.html"))
+		using (builder.DefaultPreamble(
+			title: "OwlDomain - Contact",
+			description: "Learn more about how you can get in touch with the OwlDomain organisation."))
+		{
+			builder.DefaultHeader();
+			using (builder.Main())
+			{
+
+			}
+			builder.DefaultFooter();
 		}
 	}
 	#endregion
