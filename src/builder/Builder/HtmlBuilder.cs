@@ -355,11 +355,11 @@ public static class HtmlBuilderExtensions
 			{
 				ReadOnlySpan<FooterLink> links =
 				[
+					new("about", "/about", "Learn more about the OwlDomain organisation itself."),
 					new("roadmap", "/roadmap", "Learn more about the roadmap that the OwlDomain organisation will be following."),
-						new("about", "/about", "Learn more about the OwlDomain organisation."),
-						new("people", "/about/people", "Learn more about the people involved in the OwlDomain organisation."),
-						new("contact", "/contact", "Learn more about how you can get in touch with the OwlDomain organisation."),
-						new("github", "https://github.com/owl-domain", "The OwlDomain organisation GitHub page. (External Link)", IsExternal: true)
+					new("people", "/about/people", "Learn more about the people involved in the OwlDomain organisation."),
+					new("contact", "/contact", "Learn more about how you can get in touch with the OwlDomain organisation."),
+					new("github", "https://github.com/owl-domain", "The OwlDomain organisation GitHub page. (External Link)", IsExternal: true)
 				];
 
 				foreach (FooterLink link in links)
