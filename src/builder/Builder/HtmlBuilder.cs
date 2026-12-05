@@ -350,6 +350,7 @@ public static class HtmlBuilderExtensions
 		{
 			using IDisposable _ = builder.Footer();
 
+			builder.Text.WriteLine("<hr/>");
 			using (builder.Block("section", id: "footer-links"))
 			{
 				ReadOnlySpan<FooterLink> links =

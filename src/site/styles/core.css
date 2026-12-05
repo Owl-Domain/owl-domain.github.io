@@ -4,6 +4,15 @@ html {
 	font-family: "SS Soapy Hands";
 }
 
+body {
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-start;
+	margin: 0;
+}
+
+
 #skip-link {
 	position: absolute;
 	top: -3em;
@@ -25,4 +34,32 @@ a:visited {
 
 a:hover {
 	text-decoration: underline;
+	color: #ffffff;
+}
+
+footer {
+	margin-top: auto;
+	padding: 10pt;
+	text-align: center;
+}
+
+footer,
+footer a,
+footer a:visited {
+	color: #aaaaaa;
+}
+
+footer a:hover {
+	color: #eeeeee;
+}
+
+#footer-links {
+	display: flex;
+	flex-wrap: wrap;
+	grid-gap: 50pt;
+	justify-content: center;
+}
+
+#copyright {
+	font-size: 90%;
 }
