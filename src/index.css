@@ -1,3 +1,5 @@
+@import url("styles/core.css");
+
 html {
 	height: 100vh;
 }
@@ -15,12 +17,12 @@ main {
 }
 
 #more-to-come {
-	font-size: 4em;
+	font-size: 4rem;
 	text-align: center;
 	margin: 0;
 }
 
 h1 {
-	font-size: 8em;
+	font-size: 8rem;
 	margin: 0;
 }
