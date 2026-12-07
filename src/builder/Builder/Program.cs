@@ -177,7 +177,7 @@ class Program
 
 		return ThrowHelper.ThrowInvalidOperationException<string>($"Someone the .slnx file could not be found.");
 	}
-	private static string GetInputDirectory(string root) => Path.Combine(root, "../site");
-	private static string GetOutputDirectory(string root) => Path.Combine(root, "../output");
+	private static string GetInputDirectory(string root) => Path.GetFullPath(Path.Combine(root, "../site"));
+	private static string GetOutputDirectory(string root) => Path.GetFullPath(Path.Combine(root, "../output"));
 	#endregion
 }

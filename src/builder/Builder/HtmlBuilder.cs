@@ -60,6 +60,14 @@ public readonly record struct FooterLink(string Text, string Link, string Title,
 
 public static class HtmlBuilderExtensions
 {
+	#region Constants
+	private const string AboutDescription = "Learn more about the OwlDomain organisation itself.";
+	private const string RoadmapDescription = "Learn more about the roadmap that the OwlDomain organisation will be following.";
+	private const string PeopleDescription = "Learn more about the people involved in the OwlDomain organisation.";
+	private const string ContactDescription = "Learn more about how you can get in touch with the OwlDomain organisation.";
+	private const string GitHubDescription = "The OwlDomain organisation GitHub page.";
+	#endregion
+
 	extension(HtmlBuilder builder)
 	{
 		#region Methods
@@ -334,9 +342,28 @@ public static class HtmlBuilderExtensions
 		}
 		public HtmlBuilder DefaultHeader()
 		{
+			void NavLink(string link, string title, string text)
+			{
+				using (builder.Span("a", href: link, title: title))
+					builder.Text.WriteLine(text);
+
+				builder.Text.WriteLine();
+			}
+
 			using (builder.Header())
 			{
+				using (builder.Span("a", href: "/", title: "Go back to the OwlDomain homepage."))
+					builder.Text.Write("<img src=\"/assets/logo.svg\"/>");
+				builder.Text.WriteLine();
 
+				builder.Text.WriteLine("<h1>OwlDomain</h1>");
+
+				using (builder.Block("nav"))
+				{
+					NavLink("/about", AboutDescription, "about");
+					NavLink("/roadmap", RoadmapDescription, "roadmap");
+					NavLink("/contact", ContactDescription, "contact");
+				}
 			}
 
 			return builder;
@@ -355,11 +382,11 @@ public static class HtmlBuilderExtensions
 			{
 				ReadOnlySpan<FooterLink> links =
 				[
-					new("about", "/about", "Learn more about the OwlDomain organisation itself."),
-					new("roadmap", "/roadmap", "Learn more about the roadmap that the OwlDomain organisation will be following."),
-					new("people", "/about/people", "Learn more about the people involved in the OwlDomain organisation."),
-					new("contact", "/contact", "Learn more about how you can get in touch with the OwlDomain organisation."),
-					new("github", "https://github.com/owl-domain", "The OwlDomain organisation GitHub page. (External Link)", IsExternal: true)
+					new("about", "/about", AboutDescription),
+					new("roadmap", "/roadmap", RoadmapDescription),
+					new("people", "/about/people", PeopleDescription),
+					new("contact", "/contact", ContactDescription),
+					new("github", "https://github.com/owl-domain", $"{GitHubDescription} (External Link)", IsExternal: true)
 				];
 
 				foreach (FooterLink link in links)
