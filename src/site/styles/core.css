@@ -25,19 +25,16 @@ body {
 }
 
 /* Links */
-a,
-main article a:has(h1, h2, h3, h4, h5, h6) {
+a {
 	text-decoration: none;
 	color: #eeeeee;
 }
 
-a:visited,
-main article a:has(h1, h2, h3, h4, h5, h6):visited {
+a:visited {
 	color: #eeeeee;
 }
 
-a:hover,
-main article a:has(h1, h2, h3, h4, h5, h6):visited {
+a:hover {
 	text-decoration: underline;
 	color: #ffffff;
 }
@@ -155,6 +152,19 @@ main article a:hover {
 main article a:visited {
 	color: #a962ff;
 }
+
+main article a:has(h1, h2, h3, h4, h5, h6) {
+	color: #eeeeee;
+}
+
+main article a:has(h1, h2, h3, h4, h5, h6):visited {
+	color: #eeeeee;
+}
+
+main article a:has(h1, h2, h3, h4, h5, h6):visited {
+	color: #ffffff;
+}
+
 
 code {
 	font-family: monospace;
