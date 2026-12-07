@@ -344,23 +344,45 @@ public static class HtmlBuilderExtensions
 		{
 			void NavLink(string link, string title, string text)
 			{
+				using (builder.Span("li"))
 				using (builder.Span("a", href: link, title: title))
-					builder.Text.WriteLine(text);
+					builder.Text.Write(text);
 
 				builder.Text.WriteLine();
+			}
+
+			IDisposable NavBlock(string link, string title, string text)
+			{
+				IDisposable item = builder.Block("li");
+
+				using (builder.Span("a", href: link, title: title))
+					builder.Text.Write(text);
+
+				builder.Text.WriteLine();
+				IDisposable list = builder.Block("ul");
+
+				return builder.Text.Defer(_ =>
+				{
+					list.Dispose();
+					item.Dispose();
+				});
 			}
 
 			using (builder.Header())
 			{
 				using (builder.Span("a", href: "/", title: "Go back to the OwlDomain homepage."))
+				{
 					builder.Text.Write("<img src=\"/assets/logo.svg\"/>");
-				builder.Text.WriteLine();
-
-				builder.Text.WriteLine("<h1>OwlDomain</h1>");
+					builder.Text.WriteLine();
+					builder.Text.WriteLine("<h1>OwlDomain</h1>");
+				}
 
 				using (builder.Block("nav"))
 				{
-					NavLink("/about", AboutDescription, "about");
+					using (NavBlock("/about", AboutDescription, "about"))
+					{
+						NavLink("/about/people", PeopleDescription, "people");
+					}
 					NavLink("/roadmap", RoadmapDescription, "roadmap");
 					NavLink("/contact", ContactDescription, "contact");
 				}

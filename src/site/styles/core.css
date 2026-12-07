@@ -13,6 +13,7 @@ body {
 }
 
 
+/* Skip to content link */
 #skip-link {
 	position: absolute;
 	top: -3em;
@@ -23,6 +24,7 @@ body {
 	top: 0;
 }
 
+/* Links */
 a {
 	text-decoration: none;
 	color: #eeeeee;
@@ -37,6 +39,8 @@ a:hover {
 	color: #ffffff;
 }
 
+
+/* Footer */
 footer {
 	margin-top: auto;
 	padding: 10pt;
@@ -62,4 +66,50 @@ footer a:hover {
 
 #copyright {
 	font-size: 90%;
+}
+
+/* Header */
+header {
+	display: flex;
+	align-items: center;
+}
+
+header img {
+	height: 10em;
+}
+
+header a:has(img) {
+	display: flex;
+	align-items: center;
+}
+
+nav,
+nav ul {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+
+nav li {
+	float: left;
+	position: relative;
+	padding: 0 10pt;
+}
+
+nav ul {
+	position: absolute;
+	display: none;
+}
+
+nav ul li {
+	padding: 0;
+}
+
+nav li ul {
+	padding-top: 5pt;
+}
+
+nav li:hover ul,
+nav li:focus-within ul {
+	display: block;
 }
