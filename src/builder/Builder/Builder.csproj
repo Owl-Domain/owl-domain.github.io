@@ -24,6 +24,7 @@
 	<!-- Package references -->
 	<ItemGroup Label="packages">
 		<PackageReference Include="CommunityToolkit.Diagnostics" Version="8.4.2" />
+		<PackageReference Include="Markdig" Version="1.6.0" />
 	</ItemGroup>
 
 </Project>

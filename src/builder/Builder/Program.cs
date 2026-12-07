@@ -25,6 +25,7 @@ class Program
 
 		Directory.CreateDirectory(output);
 
+		SetupFileTranslations(input);
 		CopyGeneralAssets(input, output);
 
 		BuildHomepage(input, output);
@@ -32,6 +33,22 @@ class Program
 		BuildPeople(input, output);
 		BuildRoadmap(input, output);
 		BuildContact(input, output);
+	}
+	private static void SetupFileTranslations(string input)
+	{
+		Dictionary<string, string> relative = new()
+		{
+			{ "about/about.md", "/about" },
+			{ "about/people/people.md", "/about/people" },
+			{ "contact/contact.md", "/contact" },
+			{ "roadmap/roadmap.md", "/roadmap" },
+		};
+
+		foreach (KeyValuePair<string, string> pair in relative)
+		{
+			string full = Path.Combine(input, pair.Key);
+			HtmlBuilder.AddTranslation(full, pair.Value);
+		}
 	}
 	private static void CopyGeneralAssets(string input, string output)
 	{
@@ -71,7 +88,7 @@ class Program
 		Copy("assets/ss_soapy_hands");
 
 		Copy("styles/core.css");
-		Copy("styles/index.css");
+		Copy("index.css");
 	}
 	private static IEnumerable<string> GetAllowedAssets(string directory)
 	{
@@ -92,7 +109,7 @@ class Program
 		using (builder.DefaultPreamble(
 			title: "OwlDomain",
 			description: "An organisation dedicated to improving the world, and our quality of life.",
-			stylesheets: ["/styles/index.css"]))
+			stylesheets: ["/index.css"]))
 		{
 			builder.DefaultHeader();
 			using (builder.Main())
@@ -114,7 +131,7 @@ class Program
 			builder.DefaultHeader();
 			using (builder.Main())
 			{
-
+				builder.FromMarkdownFile(input, "about/about.md");
 			}
 			builder.DefaultFooter();
 		}
@@ -129,7 +146,7 @@ class Program
 			builder.DefaultHeader();
 			using (builder.Main())
 			{
-
+				builder.FromMarkdownFile(input, "about/people/people.md");
 			}
 			builder.DefaultFooter();
 		}
@@ -144,7 +161,7 @@ class Program
 			builder.DefaultHeader();
 			using (builder.Main())
 			{
-
+				builder.FromMarkdownFile(input, "roadmap/roadmap.md");
 			}
 			builder.DefaultFooter();
 		}
@@ -159,7 +176,7 @@ class Program
 			builder.DefaultHeader();
 			using (builder.Main())
 			{
-
+				builder.FromMarkdownFile(input, "contact/contact.md");
 			}
 			builder.DefaultFooter();
 		}

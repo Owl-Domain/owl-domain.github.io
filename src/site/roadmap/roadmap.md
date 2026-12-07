@@ -1,4 +1,5 @@
 ---
+// empty
 ---
 
 # Roadmap
@@ -14,17 +15,17 @@ be at a further stage, all of the previous stages will still be worked on.
 If you have any questions, or ideas, then please
 [reach out to us](../contact/contact.md).
 
-**Current stage: [Stage 1 - Gaining Capital](#stage-1---gaining-capital).**
+**Current stage: [Stage 1 - Gaining Capital](#stage1).**
 
 
-## Stage 1 - Gaining capital
+## Stage 1 - Gaining capital {#stage1}
 
 Since OwlDomain will [never take on investors](../about/about.md#not-a-company),
 the first step will be to gain capital in order to fund the further stages and
 infrastructure that OwlDomain needs.
 
 
-## Stage 2 - Tooling
+## Stage 2 - Tooling {#stage2}
 
 Once OwlDomain has the necessary funding for the initial costs, and for us to be
 able to dedicate ourselves to OwlDomain full time, then we will begin working
@@ -38,7 +39,7 @@ behaviours and practices, and technical debt, which we want to distance
 ourselves from and not have to rely on or be associated with them.
 
 
-## Stage 3 - Infrastructure
+## Stage 3 - Infrastructure {#stage3}
 
 Once OwlDomain has the necessary tooling, the next step will be to work on our
 infrastructure, this will involve having our own servers, hosting, and platform.
@@ -51,13 +52,13 @@ a community space where people who share our beliefs and ideals can interact
 with and inspire each other.
 
 
-## Stage 4 - Product launch
+## Stage 4 - Product launch {#stage4}
 
 Once we streamline our infrastructure, the next step will be to begin working
 on our commercial products aimed at every day uses, which will be used both as
 a way to raise extra capital for the further stages, and as the second step in
 our journey to improve the world *(the first step being the
-[open source tooling](#stage-2---tooling)).*
+[open source tooling](#stage2)).*
 
 These products will focus on improving the quality of life of tech users and
 people that like using technology to assist in their lives. These will be every
@@ -68,7 +69,7 @@ minor frictions in people's lives will hopefully free them up mentally, and
 eventually lead to them becoming more conscientious of the world around them.
 
 
-## Stage 5 - Expansion
+## Stage 5 - Expansion {#stage5}
 
 Stage 5 and onwards is currently completely unplanned, it is too far into the
 future for us to have a concrete plan on what we'll want to do, and what we'll
