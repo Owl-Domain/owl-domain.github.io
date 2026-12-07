@@ -25,16 +25,19 @@ body {
 }
 
 /* Links */
-a {
+a,
+main article a:has(h1, h2, h3, h4, h5, h6) {
 	text-decoration: none;
 	color: #eeeeee;
 }
 
-a:visited {
+a:visited,
+main article a:has(h1, h2, h3, h4, h5, h6):visited {
 	color: #eeeeee;
 }
 
-a:hover {
+a:hover,
+main article a:has(h1, h2, h3, h4, h5, h6):visited {
 	text-decoration: underline;
 	color: #ffffff;
 }
@@ -126,4 +129,36 @@ nav li ul {
 nav li:hover ul,
 nav li:focus-within ul {
 	display: block;
+}
+
+/* Main content */
+main article {
+	margin: 0 33%;
+}
+
+main article section {
+	font-family: sans-serif;
+}
+
+main article section :is(h1, h2, h3, h4, h5, h6) {
+	font-family: "SS Soapy Hands";
+}
+
+main article a {
+	color: #3296ff;
+}
+
+main article a:hover {
+	color: #56a8ff;
+}
+
+main article a:visited {
+	color: #a962ff;
+}
+
+code {
+	font-family: monospace;
+	font-style: normal;
+	padding: 3pt;
+	background: #202020;
 }

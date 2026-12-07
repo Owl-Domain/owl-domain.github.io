@@ -1,8 +1,8 @@
 ---
-// empty
+# empty
 ---
 
-# Roadmap
+# Roadmap {#roadmap}
 
 Everything on here is subject to change, we don't know all of the answers, and
 our concrete plans will certainly change over the time, but the end goal of
@@ -13,14 +13,15 @@ being cumulative, rather than linear, and while the organisation may overall
 be at a further stage, all of the previous stages will still be worked on.
 
 If you have any questions, or ideas, then please
-[reach out to us](../contact/contact.md).
+[reach out to us](../contact/contact.md "Learn more about how you can contact OwlDomain.").
 
 **Current stage: [Stage 1 - Gaining Capital](#stage1).**
 
 
 ## Stage 1 - Gaining capital {#stage1}
 
-Since OwlDomain will [never take on investors](../about/about.md#not-a-company),
+Since OwlDomain will
+[never take on investors](../about/about.md#not-a-company "Learn about why OwlDomain will never take on investors."),
 the first step will be to gain capital in order to fund the further stages and
 infrastructure that OwlDomain needs.
 
@@ -32,7 +33,8 @@ able to dedicate ourselves to OwlDomain full time, then we will begin working
 on the internal tooling that we'll need.
 
 At the moment, this will primarily be the open-source programming language /
-development toolkit named [OWL](https://github.com/owl-whatever-language).
+development toolkit named
+[OWL](https://github.com/owl-whatever-language "The GitHub profile for the OWL toolkit.").
 Having a custom language / devkit will allow us to detach ourselves from the
 tech sector, as we believe that it is currently riddled with unethical
 behaviours and practices, and technical debt, which we want to distance
@@ -58,7 +60,7 @@ Once we streamline our infrastructure, the next step will be to begin working
 on our commercial products aimed at every day uses, which will be used both as
 a way to raise extra capital for the further stages, and as the second step in
 our journey to improve the world *(the first step being the
-[open source tooling](#stage2)).*
+[open source tooling](#stage2 "Learn more about stage 2 on the roadmap.")).*
 
 These products will focus on improving the quality of life of tech users and
 people that like using technology to assist in their lives. These will be every

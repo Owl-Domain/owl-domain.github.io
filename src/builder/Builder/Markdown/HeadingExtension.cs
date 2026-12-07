@@ -22,21 +22,38 @@ internal sealed class HeadingExtension : IMarkdownExtension
 
 			if (obj.Level is 1 or 2)
 			{
-				if (attributes.Id is not null)
-				{
-					renderer.WriteLine($"<section id=\"{attributes.Id}\">");
-					attributes.Id = null;
-				}
-				else
-					renderer.WriteLine("<section>");
+				if (obj.Level is 1)
+					obj.Level = 2;
 
-				renderer.PushIndent("\t");
+				WriteSection(renderer, obj, attributes.Id);
+				attributes.Id = null;
+
+				return;
 			}
 
-			if (obj.Level is 1)
-				obj.Level = 2;
-
 			base.Write(renderer, obj);
+		}
+
+		private void WriteSection(HtmlRenderer renderer, HeadingBlock obj, string? id)
+		{
+			if (id is null)
+			{
+				renderer.WriteLine("<section>");
+				renderer.PushIndent("\t");
+
+				base.Write(renderer, obj);
+
+				return;
+			}
+
+			renderer.WriteLine($"<section id=\"{id}\">");
+			renderer.PushIndent("\t");
+
+			renderer.WriteLine($"<a href=\"#{id}\" title=\"Link to this section.\">");
+			renderer.PushIndent("\t");
+			base.Write(renderer, obj);
+			renderer.PopIndent();
+			renderer.WriteLine("</a>");
 		}
 		#endregion
 	}

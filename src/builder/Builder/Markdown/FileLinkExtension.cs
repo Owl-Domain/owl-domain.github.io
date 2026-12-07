@@ -1,5 +1,6 @@
 using Markdig;
 using Markdig.Renderers;
+using Markdig.Renderers.Html;
 using Markdig.Renderers.Html.Inlines;
 using Markdig.Syntax.Inlines;
 
@@ -26,12 +27,20 @@ internal sealed class FileLinkExtension(FileLinkOptions options) : IMarkdownExte
 				base.Write(renderer, link);
 				return;
 			}
+
 			int anchorIndex = link.Url.IndexOf('#');
 			string? anchor = anchorIndex >= 0 ? link.Url[anchorIndex..] : null;
 			string url = anchor is null ? link.Url : link.Url[..anchorIndex];
 
 			if (Uri.TryCreate(url, UriKind.Absolute, out Uri? _))
 			{
+				link.GetAttributes().AddProperty("target", "_blank");
+
+				if (link.Title is null)
+					link.Title = "External Link";
+				else
+					link.Title += " (External Link)";
+
 				base.Write(renderer, link);
 				return;
 			}
