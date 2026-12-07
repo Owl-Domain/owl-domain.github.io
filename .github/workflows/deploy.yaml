@@ -13,6 +13,11 @@ on:
       - src/**
       - .github/workflows/deploy.yaml
 
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -23,10 +28,21 @@ jobs:
         with:
           sparse-checkout: src/
 
+      - name: Setup the .NET development environment.
+        uses: actions/setup-dotnet@v6
+
+      - name: Restore the project dependencies.
+        working-directory: src/
+        run: dotnet restore
+
+      - name: Run the builder.
+        working-directory: src/builder/Builder
+        run: dotnet run
+
       - name: Upload site files as an artifact.
         uses: actions/upload-pages-artifact@v5
         with:
-          path: src
+          path: src/output
 
       - name: Deploy the website.
         uses: actions/deploy-pages@v5
