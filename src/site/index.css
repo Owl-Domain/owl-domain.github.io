@@ -8,3 +8,10 @@ main {
 main p {
 	font-size: 5em;
 }
+
+/* Mobile responsiveness */
+@media screen and (width <50rem) {
+	main p {
+		font-size: 3em;
+	}
+}

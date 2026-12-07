@@ -162,3 +162,28 @@ code {
 	padding: 3pt;
 	background: #202020;
 }
+
+
+/* Mobile responsiveness */
+@media screen and (width <50rem) {
+	main article {
+		margin: 0 5%;
+	}
+
+	#footer-links {
+		grid-gap: 10pt;
+	}
+
+	nav li:not(:has(h1)) {
+		display: none;
+	}
+
+	header section a:has(img) {
+		margin: 0.5em 0em 0em 0em;
+	}
+
+	header section {
+		justify-content: center;
+	}
+
+}

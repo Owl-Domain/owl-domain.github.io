@@ -63,7 +63,6 @@ class Program
 			if (directory is not null)
 				Directory.CreateDirectory(directory);
 
-
 			if (Directory.Exists(fullInput))
 			{
 				foreach (string asset in GetAllowedAssets(fullInput))

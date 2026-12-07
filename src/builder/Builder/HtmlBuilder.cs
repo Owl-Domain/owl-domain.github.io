@@ -369,6 +369,16 @@ public static class HtmlBuilderExtensions
 				});
 			}
 
+			void MainNavLinks()
+			{
+				using (NavBlock("/about", AboutDescription, "about"))
+				{
+					NavLink("/about/people", PeopleDescription, "people");
+				}
+				NavLink("/roadmap", RoadmapDescription, "roadmap");
+				NavLink("/contact", ContactDescription, "contact");
+			}
+
 			using (builder.Header())
 			{
 				using (builder.Block("section"))
@@ -384,12 +394,7 @@ public static class HtmlBuilderExtensions
 							builder.Text.Write("<h1>OwlDomain</h1>");
 						builder.Text.WriteLine();
 
-						using (NavBlock("/about", AboutDescription, "about"))
-						{
-							NavLink("/about/people", PeopleDescription, "people");
-						}
-						NavLink("/roadmap", RoadmapDescription, "roadmap");
-						NavLink("/contact", ContactDescription, "contact");
+						MainNavLinks();
 					}
 				}
 				builder.Rule();
