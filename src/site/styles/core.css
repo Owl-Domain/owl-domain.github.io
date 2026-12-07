@@ -69,18 +69,32 @@ footer a:hover {
 }
 
 /* Header */
-header {
+header section {
+	display: flex;
+}
+
+header section h1 {
+	margin: 0;
+}
+
+header section a:has(img) {
+	margin: 1em 1em 0.5em 1em;
+}
+
+header section img {
+	height: 4em;
+	margin: 0;
+}
+
+header section a:has(img) {
 	display: flex;
 	align-items: center;
 }
 
-header img {
-	height: 10em;
-}
-
-header a:has(img) {
+nav {
 	display: flex;
-	align-items: center;
+	align-self: center;
+	align-items: baseline;
 }
 
 nav,

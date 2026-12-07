@@ -232,6 +232,11 @@ public static class HtmlBuilderExtensions
 
 			return end;
 		}
+		public HtmlBuilder Rule()
+		{
+			builder.Text.WriteLine("<hr/>");
+			return builder;
+		}
 		public IDisposable Style() => builder.Block("style");
 		public HtmlBuilder AntiFlashBang()
 		{
@@ -335,11 +340,7 @@ public static class HtmlBuilderExtensions
 			builder.Text.WriteLine();
 			return builder.Block("body");
 		}
-		public IDisposable Header()
-		{
-			builder.Text.WriteLine();
-			return builder.Block("header");
-		}
+		public IDisposable Header() => builder.Block("header");
 		public HtmlBuilder DefaultHeader()
 		{
 			void NavLink(string link, string title, string text)
@@ -370,22 +371,28 @@ public static class HtmlBuilderExtensions
 
 			using (builder.Header())
 			{
-				using (builder.Span("a", href: "/", title: "Go back to the OwlDomain homepage."))
+				using (builder.Block("section"))
 				{
-					builder.Text.Write("<img src=\"/assets/logo.svg\"/>");
+					using (builder.Span("a", href: "/", title: "Go back to the OwlDomain homepage."))
+						builder.Text.Write("<img alt=\"The OwlDomain logo image.\" src=\"/assets/logo.svg\"/>");
 					builder.Text.WriteLine();
-					builder.Text.WriteLine("<h1>OwlDomain</h1>");
-				}
 
-				using (builder.Block("nav"))
-				{
-					using (NavBlock("/about", AboutDescription, "about"))
+					using (builder.Block("nav"))
 					{
-						NavLink("/about/people", PeopleDescription, "people");
+						using (builder.Span("li"))
+						using (builder.Span("a", href: "/", title: "Go back to the OwlDomain homepage."))
+							builder.Text.Write("<h1>OwlDomain</h1>");
+						builder.Text.WriteLine();
+
+						using (NavBlock("/about", AboutDescription, "about"))
+						{
+							NavLink("/about/people", PeopleDescription, "people");
+						}
+						NavLink("/roadmap", RoadmapDescription, "roadmap");
+						NavLink("/contact", ContactDescription, "contact");
 					}
-					NavLink("/roadmap", RoadmapDescription, "roadmap");
-					NavLink("/contact", ContactDescription, "contact");
 				}
+				builder.Rule();
 			}
 
 			return builder;
@@ -399,7 +406,7 @@ public static class HtmlBuilderExtensions
 		{
 			using IDisposable _ = builder.Footer();
 
-			builder.Text.WriteLine("<hr/>");
+			builder.Rule();
 			using (builder.Block("section", id: "footer-links"))
 			{
 				ReadOnlySpan<FooterLink> links =
