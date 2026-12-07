@@ -309,7 +309,7 @@ public static class HtmlBuilderExtensions
 
 			return builder;
 		}
-		public IDisposable DefaultPreamble(string title, string description)
+		public IDisposable DefaultPreamble(string title, string description, ReadOnlySpan<string> stylesheets = default)
 		{
 			IDisposable preamble = builder.Preamble();
 			using (builder.Head())
@@ -319,7 +319,7 @@ public static class HtmlBuilderExtensions
 					.Title(title)
 					.Description(description)
 					.Icon()
-					.Styles();
+					.Styles(stylesheets);
 			}
 
 			IDisposable body = builder.Body();

@@ -71,6 +71,7 @@ class Program
 		Copy("assets/ss_soapy_hands");
 
 		Copy("styles/core.css");
+		Copy("styles/index.css");
 	}
 	private static IEnumerable<string> GetAllowedAssets(string directory)
 	{
@@ -90,12 +91,15 @@ class Program
 		using (HtmlBuilder builder = new(output, "index.html"))
 		using (builder.DefaultPreamble(
 			title: "OwlDomain",
-			description: "An organisation dedicated to improving the world, and our quality of life."))
+			description: "An organisation dedicated to improving the world, and our quality of life.",
+			stylesheets: ["/styles/index.css"]))
 		{
 			builder.DefaultHeader();
 			using (builder.Main())
 			{
-
+				using (builder.Span("p"))
+					builder.Text.Write("more to come.");
+				builder.Text.WriteLine();
 			}
 			builder.DefaultFooter();
 		}
