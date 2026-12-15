@@ -65,6 +65,7 @@ public static class HtmlBuilderExtensions
 	private const string RoadmapDescription = "Learn more about the roadmap that the OwlDomain organisation will be following.";
 	private const string PeopleDescription = "Learn more about the people involved in the OwlDomain organisation.";
 	private const string ContactDescription = "Learn more about how you can get in touch with the OwlDomain organisation.";
+	private const string BlogDescription = "Visit the OwlDomain blog to read more about our thoughts, and to keep updated on OwlDomain events.";
 	private const string GitHubDescription = "The OwlDomain organisation GitHub page.";
 	#endregion
 
@@ -131,7 +132,22 @@ public static class HtmlBuilderExtensions
 			builder.Text.WriteLine($"<!-- {comment} -->");
 			return builder;
 		}
-		public IDisposable Block(string tag, string? id = null, ReadOnlySpan<string> classes = default)
+		public IDisposable Section(string id, string title, int level = 2)
+		{
+			IDisposable section = builder.Block("section", id: id);
+
+			using (builder.Span("a", href: $"#{id}", title: "A link to this section of the page.", endLine: true))
+			using (builder.Span($"h{level}"))
+				builder.Text.Write(title);
+
+			return section;
+		}
+		public IDisposable Block(
+			string tag,
+			string? href = null,
+			string? id = null,
+			string? title = null,
+			ReadOnlySpan<string> classes = default)
 		{
 			Dictionary<string, string?> attributes = [];
 
@@ -146,6 +162,8 @@ public static class HtmlBuilderExtensions
 			}
 
 			TryAdd(id);
+			TryAdd(href);
+			TryAdd(title);
 
 			if (classes.Length > 0)
 				TryAdd(string.Join(", ", classes), "class");
@@ -159,7 +177,9 @@ public static class HtmlBuilderExtensions
 			ReadOnlySpan<string> classes = default,
 			string? title = null,
 			string? href = null,
-			string? target = null)
+			string? target = null,
+			string? datetime = null,
+			bool endLine = false)
 		{
 			Dictionary<string, string?> attributes = [];
 
@@ -180,11 +200,12 @@ public static class HtmlBuilderExtensions
 			TryAdd(title);
 			TryAdd(href);
 			TryAdd(target);
+			TryAdd(datetime);
 
-			return builder.Span(tag, attributes);
+			return builder.Span(tag, attributes, endLine);
 		}
-		public IDisposable Span(string tag, Dictionary<string, string?> attributes) => builder.Element(tag, attributes, isBlock: false);
-		public IDisposable Element(string tag, Dictionary<string, string?> attributes, bool isBlock)
+		public IDisposable Span(string tag, Dictionary<string, string?> attributes, bool endLine = false) => builder.Element(tag, attributes, isBlock: false, endLine: endLine);
+		public IDisposable Element(string tag, Dictionary<string, string?> attributes, bool isBlock, bool endLine = false)
 		{
 			builder.Text.Write($"<{tag}");
 
@@ -207,6 +228,9 @@ public static class HtmlBuilderExtensions
 					writer.WriteLine($"</{tag}>");
 				else
 					writer.Write($"</{tag}>");
+
+				if (endLine)
+					writer.WriteLine();
 			});
 		}
 		public IDisposable Preamble()
@@ -324,10 +348,8 @@ public static class HtmlBuilderExtensions
 
 			IDisposable body = builder.Body();
 
-			using (builder.Span("a", href: "#content", id: "skip-link"))
+			using (builder.Span("a", href: "#content", id: "skip-link", endLine: true))
 				builder.Text.Write("Skip to main content.");
-
-			builder.Text.WriteLine();
 
 			return builder.Text.Defer(_ =>
 			{
@@ -345,21 +367,18 @@ public static class HtmlBuilderExtensions
 		{
 			void NavLink(string link, string title, string text)
 			{
-				using (builder.Span("li"))
+				using (builder.Span("li", endLine: true))
 				using (builder.Span("a", href: link, title: title))
 					builder.Text.Write(text);
-
-				builder.Text.WriteLine();
 			}
 
 			IDisposable NavBlock(string link, string title, string text)
 			{
 				IDisposable item = builder.Block("li");
 
-				using (builder.Span("a", href: link, title: title))
+				using (builder.Span("a", href: link, title: title, endLine: true))
 					builder.Text.Write(text);
 
-				builder.Text.WriteLine();
 				IDisposable list = builder.Block("ul");
 
 				return builder.Text.Defer(_ =>
@@ -377,22 +396,21 @@ public static class HtmlBuilderExtensions
 				}
 				NavLink("/roadmap", RoadmapDescription, "roadmap");
 				NavLink("/contact", ContactDescription, "contact");
+				NavLink("/blog", BlogDescription, "blog");
 			}
 
 			using (builder.Header())
 			{
 				using (builder.Block("section"))
 				{
-					using (builder.Span("a", href: "/", title: "Go back to the OwlDomain homepage."))
+					using (builder.Span("a", href: "/", title: "Go back to the OwlDomain homepage.", endLine: true))
 						builder.Text.Write("<img alt=\"The OwlDomain logo image.\" src=\"/assets/logo.svg\"/>");
-					builder.Text.WriteLine();
 
 					using (builder.Block("nav"))
 					{
-						using (builder.Span("li"))
+						using (builder.Span("li", endLine: true))
 						using (builder.Span("a", href: "/", title: "Go back to the OwlDomain homepage."))
 							builder.Text.Write("<h1>OwlDomain</h1>");
-						builder.Text.WriteLine();
 
 						MainNavLinks();
 					}
@@ -420,6 +438,7 @@ public static class HtmlBuilderExtensions
 					new("roadmap", "/roadmap", RoadmapDescription),
 					new("people", "/about/people", PeopleDescription),
 					new("contact", "/contact", ContactDescription),
+					new("blog", "/blog", BlogDescription),
 					new("github", "https://github.com/owl-domain", $"{GitHubDescription} (External Link)", IsExternal: true)
 				];
 
@@ -427,14 +446,12 @@ public static class HtmlBuilderExtensions
 				{
 					string? target = link.IsExternal ? "_blank" : null;
 
-					using (builder.Span("a", href: link.Link, title: link.Title, target: target))
+					using (builder.Span("a", href: link.Link, title: link.Title, target: target, endLine: true))
 						builder.Text.Write(link.Text);
-
-					builder.Text.WriteLine();
 				}
 			}
 
-			using (builder.Span("p", id: "copyright"))
+			using (builder.Span("p", id: "copyright", endLine: true))
 			{
 				int year = DateTime.UtcNow.Year;
 
@@ -443,8 +460,6 @@ public static class HtmlBuilderExtensions
 				else
 					builder.Text.Write($"© OwlDomain 2026 - {year}");
 			}
-
-			builder.Text.WriteLine();
 
 			return builder;
 		}

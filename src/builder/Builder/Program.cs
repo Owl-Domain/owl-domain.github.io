@@ -91,6 +91,7 @@ class Program
 
 		Copy("styles/core.css");
 		Copy("index.css");
+		Copy("blog/blog.css");
 	}
 	private static IEnumerable<string> GetAllowedAssets(string directory)
 	{
@@ -116,9 +117,8 @@ class Program
 			builder.DefaultHeader();
 			using (builder.Main())
 			{
-				using (builder.Span("p"))
+				using (builder.Span("p", endLine: true))
 					builder.Text.Write("more to come.");
-				builder.Text.WriteLine();
 			}
 			builder.DefaultFooter();
 		}
@@ -193,8 +193,106 @@ class Program
 
 		IReadOnlyCollection<IBlogPost> posts = BlogPost.Discover(blogInput);
 
+		BuildBlogIndex(posts, blogOutput);
+
 		foreach (IBlogPost post in posts)
 			BuildBlog(post, blogOutput);
+	}
+	private static void BuildBlogIndex(IReadOnlyCollection<IBlogPost> posts, string output)
+	{
+		using (HtmlBuilder builder = new(output, "index.html"))
+		using (builder.DefaultPreamble(
+			title: $"OwlDomain blog",
+			description: "Visit the OwlDomain blog to read more about our thoughts, and to keep updated on OwlDomain events.",
+			stylesheets: ["/blog/blog.css"]))
+		{
+			builder.DefaultHeader();
+			using (builder.Main())
+			{
+				using (builder.Section("recent-posts", "Recent posts"))
+				{
+					IBlogPost[] recent = posts.OrderByDescending(p => p.Date).Take(3).ToArray();
+
+					bool hadFirst = false;
+					foreach (IBlogPost post in recent)
+					{
+						if (hadFirst)
+							builder.Rule();
+						else
+							hadFirst = true;
+
+						BuildBlogPostSummary(builder, post);
+					}
+				}
+
+				builder.Rule();
+
+				using (builder.Section("posts-directory", "Posts directory"))
+				{
+					using (builder.Block("ol"))
+					{
+						foreach (IGrouping<int, IBlogPost> byYear in posts.GroupBy(p => p.Date.Year))
+						{
+							using (builder.Block("li"))
+							{
+								using (builder.Span("a", href: $"/blog/{byYear.Key}", title: $"Link to the posts made in {byYear.Key}.", endLine: true))
+								using (builder.Span("h3"))
+								using (builder.Span("time", datetime: $"{byYear.Key}"))
+									builder.Text.Write($"In {byYear.Key}");
+
+								using (builder.Block("ol"))
+								{
+									ReadOnlySpan<string> months =
+									[
+										"January", "February", "March",
+										"April", "May", "June",
+										"July", "August", "September",
+										"October", "November", "December"
+									];
+
+									for (int i = 0; i < months.Length; i++)
+									{
+										bool hasMonth = byYear.Any(p => p.Date.Month == i + 1);
+
+										using (builder.Span("li", endLine: true, title: hasMonth ? null : "No posts made in this month."))
+										{
+											string datetime = $"{byYear.Key}-{(i + 1).ToString().PadLeft(2, '0')}";
+											if (hasMonth)
+											{
+												using (builder.Span("a", href: $"/blog/{byYear.Key}/{i + 1}", title: $"Link to the posts made in {months[i]} of {byYear.Key}."))
+												using (builder.Span("time", datetime: datetime))
+													builder.Text.Write(months[i]);
+											}
+											else
+											{
+												using (builder.Span("time", datetime: datetime))
+													builder.Text.Write(months[i]);
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+			builder.DefaultFooter();
+		}
+	}
+	static void BuildBlogPostSummary(HtmlBuilder builder, IBlogPost post)
+	{
+		using (builder.Block("article", classes: ["blog-summary"]))
+		{
+			using (builder.Span("a", href: post.Link, endLine: true))
+			using (builder.Span("h3"))
+				builder.Text.Write(post.Title);
+
+			using (builder.Span("time", datetime: $"{post.Date:u}", endLine: true))
+				builder.Text.Write($"{post.Date.ToPrettyDate()}");
+
+			using (builder.Span("p", endLine: true))
+				builder.Text.Write(post.Summary);
+		}
 	}
 	private static void BuildBlog(IBlogPost post, string output)
 	{
@@ -203,7 +301,7 @@ class Program
 
 		using (HtmlBuilder builder = new(postDirectory, "index.html"))
 		using (builder.DefaultPreamble(
-			title: $"OwlDomain Blog - {post.Title}",
+			title: $"OwlDomain blog - {post.Title}",
 			description: post.Summary))
 		{
 			builder.DefaultHeader();

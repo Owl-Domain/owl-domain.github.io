@@ -34,7 +34,7 @@ static string GetNewBlogDirectory(DateTime date)
    static int? Filter(string directory)
    {
       string name = Path.GetFileName(directory);
-      if (int.TryParse(name, out int num))
+      if (int.TryParse(name, out int num) is false)
          return null;
 
       bool hasPost = Directory.EnumerateFiles(directory, "*.md").Any();

@@ -4,7 +4,7 @@ author: nightowl
 date: 2026-12-15T19:55:55Z
 ---
 
-# Test post {#start}
+# Test post
 
 This is just a quick blog post for testing to make sure everything works as
 it should.

@@ -23,6 +23,7 @@ internal sealed class BlogHeadingExtension : IMarkdownExtension
 
 			if (obj.Level is 2)
 			{
+				attributes.Id ??= "start";
 				_hadArticle = true;
 				_hadSection = false;
 

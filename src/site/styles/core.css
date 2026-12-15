@@ -129,41 +129,41 @@ nav li:focus-within ul {
 }
 
 /* Main content */
-main article {
+main {
 	margin: 0 33%;
 }
 
-main article,
-main article section {
+main,
+main section {
 	font-family: sans-serif;
 }
 
-main article :is(h1, h2, h3, h4, h5, h6),
-main article section :is(h1, h2, h3, h4, h5, h6) {
+main :is(h1, h2, h3, h4, h5, h6),
+main section :is(h1, h2, h3, h4, h5, h6) {
 	font-family: "SS Soapy Hands";
 }
 
-main article a {
+main a {
 	color: #3296ff;
 }
 
-main article a:hover {
+main a:hover {
 	color: #56a8ff;
 }
 
-main article a:visited {
+main a:visited {
 	color: #a962ff;
 }
 
-main article a:has(h1, h2, h3, h4, h5, h6) {
+main a:has(h1, h2, h3, h4, h5, h6) {
 	color: #eeeeee;
 }
 
-main article a:has(h1, h2, h3, h4, h5, h6):visited {
+main a:has(h1, h2, h3, h4, h5, h6):hover {
 	color: #eeeeee;
 }
 
-main article a:has(h1, h2, h3, h4, h5, h6):visited {
+main a:has(h1, h2, h3, h4, h5, h6):visited {
 	color: #ffffff;
 }
 
@@ -178,7 +178,7 @@ code {
 
 /* Mobile responsiveness */
 @media screen and (width <50rem) {
-	main article {
+	main {
 		margin: 0 5%;
 	}
 

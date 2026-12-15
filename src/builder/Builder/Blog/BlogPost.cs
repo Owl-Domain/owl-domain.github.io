@@ -16,6 +16,7 @@ public interface IBlogPost
 	string Directory { get; }
 	string MarkdownPath { get; }
 	int PostOfTheDay { get; }
+	string Link { get; }
 	#endregion
 
 	#region Metadata properties
@@ -37,6 +38,7 @@ public sealed class BlogPost : IBlogPost
 	public required string Directory { get; init; }
 	public required string MarkdownPath { get; init; }
 	public required int PostOfTheDay { get; init; }
+	public string Link => $"/blog/{Date.Year}/{Date.Month}/{Date.Day}/{PostOfTheDay}";
 	#endregion
 
 	#region Metadata properties
