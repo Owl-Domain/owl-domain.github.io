@@ -69,7 +69,7 @@ static string GetBlogDirectory()
 {
    string root = GetRootDirectory();
    string input = GetInputDirectory(root);
-   return Path.Combine(input, "blog");
+   return Path.Combine(input, "blog", "entries");
 }
 static bool IsRootDirectory(string directory) => Directory.EnumerateDirectories(directory, "*.git").Any();
 static string GetRootDirectory()

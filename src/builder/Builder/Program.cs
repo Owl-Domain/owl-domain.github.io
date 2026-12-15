@@ -1,4 +1,6 @@
-﻿namespace OwlDomain.Website.Builder;
+﻿using OwlDomain.Website.Builder.Blog;
+
+namespace OwlDomain.Website.Builder;
 
 class Program
 {
@@ -33,6 +35,7 @@ class Program
 		BuildPeople(input, output);
 		BuildRoadmap(input, output);
 		BuildContact(input, output);
+		BuildBlog(input, output);
 	}
 	private static void SetupFileTranslations(string input)
 	{
@@ -178,6 +181,16 @@ class Program
 				builder.FromMarkdownFile(input, "contact/contact.md");
 			}
 			builder.DefaultFooter();
+		}
+	}
+	private static void BuildBlog(string input, string output)
+	{
+		string blogInput = Path.Combine(input, "blog", "entries");
+		IReadOnlyCollection<IBlogPost> posts = BlogPost.Discover(blogInput);
+
+		foreach (IBlogPost post in posts)
+		{
+
 		}
 	}
 	#endregion
