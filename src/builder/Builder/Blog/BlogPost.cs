@@ -15,6 +15,7 @@ public interface IBlogPost
 	#region Properties
 	string Directory { get; }
 	string MarkdownPath { get; }
+	int PostOfTheDay { get; }
 	#endregion
 
 	#region Metadata properties
@@ -26,6 +27,7 @@ public interface IBlogPost
 	#region Calculated properties
 	int WordCount { get; }
 	string Title { get; }
+	string Summary { get; }
 	#endregion
 }
 
@@ -34,6 +36,7 @@ public sealed class BlogPost : IBlogPost
 	#region Properties
 	public required string Directory { get; init; }
 	public required string MarkdownPath { get; init; }
+	public required int PostOfTheDay { get; init; }
 	#endregion
 
 	#region Metadata properties
@@ -45,6 +48,7 @@ public sealed class BlogPost : IBlogPost
 	#region Calculated properties
 	public required int WordCount { get; init; }
 	public required string Title { get; init; }
+	public required string Summary { get; init; }
 	#endregion
 
 	#region Functions
@@ -73,13 +77,15 @@ public sealed class BlogPost : IBlogPost
 		{
 			Directory = directory,
 			MarkdownPath = markdownPath,
+			PostOfTheDay = int.Parse(Path.GetFileName(directory)),
 
 			Id = id,
 			Author = author,
 			Date = date,
 
 			WordCount = GetWordCount(blogMarkdown.PlainText),
-			Title = blogMarkdown.Title
+			Title = blogMarkdown.Title,
+			Summary = blogMarkdown.Summary
 		};
 	}
 	#endregion
@@ -115,7 +121,8 @@ public sealed class BlogPost : IBlogPost
 		blogMarkdown = new()
 		{
 			PlainText = GetPlainText(pipeline, document),
-			Title = GetTitle(document)
+			Title = GetTitle(document),
+			Summary = GetSummary(document),
 		};
 
 		return yaml;
@@ -149,7 +156,15 @@ public sealed class BlogPost : IBlogPost
 	private static string GetTitle(MarkdownDocument document)
 	{
 		string html = document.ToHtml();
-		Match match = Regex.Match(html, @"<h1>(.+)</h1>");
+		Match match = Regex.Match(html, @">(.+)</h1>");
+		string title = match.Groups[1].Value;
+
+		return title;
+	}
+	private static string GetSummary(MarkdownDocument document)
+	{
+		string html = document.ToHtml();
+		Match match = Regex.Match(html.ReplaceLineEndings(" "), @"<p>(.+?)</p>");
 		string title = match.Groups[1].Value;
 
 		return title;

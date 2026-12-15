@@ -133,10 +133,12 @@ main article {
 	margin: 0 33%;
 }
 
+main article,
 main article section {
 	font-family: sans-serif;
 }
 
+main article :is(h1, h2, h3, h4, h5, h6),
 main article section :is(h1, h2, h3, h4, h5, h6) {
 	font-family: "SS Soapy Hands";
 }

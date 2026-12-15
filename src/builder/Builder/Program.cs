@@ -183,14 +183,35 @@ class Program
 			builder.DefaultFooter();
 		}
 	}
+	#endregion
+
+	#region Blog functions
 	private static void BuildBlog(string input, string output)
 	{
 		string blogInput = Path.Combine(input, "blog", "entries");
+		string blogOutput = Path.Combine(output, "blog");
+
 		IReadOnlyCollection<IBlogPost> posts = BlogPost.Discover(blogInput);
 
 		foreach (IBlogPost post in posts)
-		{
+			BuildBlog(post, blogOutput);
+	}
+	private static void BuildBlog(IBlogPost post, string output)
+	{
+		string dateDirectory = Path.Combine(output, $"{post.Date.Year}", $"{post.Date.Month}", $"{post.Date.Day}");
+		string postDirectory = Path.Combine(dateDirectory, $"{post.PostOfTheDay}");
 
+		using (HtmlBuilder builder = new(postDirectory, "index.html"))
+		using (builder.DefaultPreamble(
+			title: $"OwlDomain Blog - {post.Title}",
+			description: post.Summary))
+		{
+			builder.DefaultHeader();
+			using (builder.Main())
+			{
+				builder.FromBlogMarkdownFile(post.MarkdownPath);
+			}
+			builder.DefaultFooter();
 		}
 	}
 	#endregion
