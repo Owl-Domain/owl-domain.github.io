@@ -195,7 +195,7 @@ class Program
 			directory = Path.GetDirectoryName(directory);
 		}
 
-		return ThrowHelper.ThrowInvalidOperationException<string>($"Someone the .slnx file could not be found.");
+		return ThrowHelper.ThrowInvalidOperationException<string>($"Somehow the .slnx file could not be found.");
 	}
 	private static string GetInputDirectory(string root) => Path.GetFullPath(Path.Combine(root, "../site"));
 	private static string GetOutputDirectory(string root) => Path.GetFullPath(Path.Combine(root, "../output"));
