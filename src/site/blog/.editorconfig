@@ -1,0 +1,4 @@
+# Stupid: https://github.com/dotnet/roslyn/issues/85890
+[*.cs]
+indent_style = space
+indent_size = 3
