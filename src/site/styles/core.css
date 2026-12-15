@@ -155,15 +155,30 @@ main a:visited {
 	color: #a962ff;
 }
 
-main a:has(h1, h2, h3, h4, h5, h6) {
+main h1 a,
+main h2 a,
+main h3 a,
+main h4 a,
+main h5 a,
+main h6 a {
 	color: #eeeeee;
 }
 
-main a:has(h1, h2, h3, h4, h5, h6):hover {
+main h1 a:hover,
+main h2 a:hover,
+main h3 a:hover,
+main h4 a:hover,
+main h5 a:hover,
+main h6 a:hover {
 	color: #eeeeee;
 }
 
-main a:has(h1, h2, h3, h4, h5, h6):visited {
+main h1 a:visited,
+main h2 a:visited,
+main h3 a:visited,
+main h4 a:visited,
+main h5 a:visited,
+main h6 a:visited {
 	color: #ffffff;
 }
 

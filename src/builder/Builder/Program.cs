@@ -235,8 +235,8 @@ class Program
 						{
 							using (builder.Block("li"))
 							{
-								using (builder.Span("a", href: $"/blog/{byYear.Key}", title: $"Link to the posts made in {byYear.Key}.", endLine: true))
-								using (builder.Span("h3"))
+								using (builder.Span("h3", endLine: true))
+								using (builder.Span("a", href: $"/blog/{byYear.Key}", title: $"Link to the posts made in {byYear.Key}."))
 								using (builder.Span("time", datetime: $"{byYear.Key}"))
 									builder.Text.Write($"In {byYear.Key}");
 
@@ -283,8 +283,8 @@ class Program
 	{
 		using (builder.Block("article", classes: ["blog-summary"]))
 		{
-			using (builder.Span("a", href: post.Link, endLine: true))
-			using (builder.Span("h3"))
+			using (builder.Span("h3", endLine: true))
+			using (builder.Span("a", href: post.Link))
 				builder.Text.Write(post.Title);
 
 			using (builder.Span("time", datetime: $"{post.Date:u}", endLine: true))

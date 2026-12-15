@@ -11,6 +11,15 @@ internal sealed class BlogHeadingExtension : IMarkdownExtension
 	private sealed class Renderer : HeadingRenderer
 	{
 		#region Fields
+		private static readonly string[] HeadingTexts =
+		[
+			"h1",
+			"h2",
+			"h3",
+			"h4",
+			"h5",
+			"h6",
+		];
 		private bool _hadArticle = false;
 		private bool _hadSection = false;
 		#endregion
@@ -23,12 +32,12 @@ internal sealed class BlogHeadingExtension : IMarkdownExtension
 
 			if (obj.Level is 2)
 			{
-				attributes.Id ??= "start";
+				string id = attributes.Id ??= "start";
+				attributes.Id = null;
 				_hadArticle = true;
 				_hadSection = false;
 
-				WriteSection(renderer, obj, attributes.Id, isArticle: true);
-				attributes.Id = null;
+				WriteSection(renderer, obj, id, isArticle: true);
 
 				return;
 			}
@@ -42,9 +51,11 @@ internal sealed class BlogHeadingExtension : IMarkdownExtension
 				}
 
 				_hadSection = true;
-				WriteSection(renderer, obj, attributes.Id);
+
+				string? id = attributes.Id;
 				attributes.Id = null;
 
+				WriteSection(renderer, obj, id);
 				return;
 			}
 
@@ -69,11 +80,51 @@ internal sealed class BlogHeadingExtension : IMarkdownExtension
 			renderer.WriteLine($"<{tag} id=\"{id}\">");
 			renderer.PushIndent("\t");
 
-			renderer.WriteLine($"<a href=\"#{id}\" title=\"{title}\">");
-			renderer.PushIndent("\t");
-			base.Write(renderer, obj);
-			renderer.PopIndent();
-			renderer.WriteLine("</a>");
+			WriteHeadingStart(renderer, obj);
+			renderer.Write($"<a href=\"#{id}\" title=\"{title}\" class=\"internal-link, anchor-link\">");
+
+			renderer.WriteLeafInline(obj);
+
+			renderer.Write("</a>");
+			WriteHeadingEnd(renderer, obj);
+		}
+		#endregion
+
+		#region Helpers
+		private void WriteHeadingStart(HtmlRenderer renderer, HeadingBlock obj)
+		{
+			int index = obj.Level - 1;
+			string[] headings = HeadingTexts;
+
+			string headingText = ((uint)index < (uint)headings.Length)
+				 ? headings[index]
+				 : $"h{obj.Level}";
+
+			if (renderer.EnableHtmlForBlock)
+			{
+				renderer.Write('<');
+				renderer.Writer.Write(headingText);
+				renderer.WriteAttributes(obj);
+				renderer.Writer.Write('>');
+			}
+		}
+		private void WriteHeadingEnd(HtmlRenderer renderer, HeadingBlock obj)
+		{
+			int index = obj.Level - 1;
+			string[] headings = HeadingTexts;
+
+			string headingText = ((uint)index < (uint)headings.Length)
+				 ? headings[index]
+				 : $"h{obj.Level}";
+
+			if (renderer.EnableHtmlForBlock)
+			{
+				renderer.Write("</");
+				renderer.Writer.Write(headingText);
+				renderer.WriteLine('>');
+			}
+
+			renderer.EnsureLine();
 		}
 		#endregion
 	}

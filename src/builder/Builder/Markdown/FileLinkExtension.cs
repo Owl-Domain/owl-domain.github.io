@@ -32,16 +32,25 @@ internal sealed class FileLinkExtension(FileLinkOptions options) : IMarkdownExte
 			string? anchor = anchorIndex >= 0 ? link.Url[anchorIndex..] : null;
 			string url = anchor is null ? link.Url : link.Url[..anchorIndex];
 
-			if (Uri.TryCreate(url, UriKind.Absolute, out Uri? _))
+			if (Uri.TryCreate(url, UriKind.RelativeOrAbsolute, out Uri? uri))
 			{
-				link.GetAttributes().AddProperty("target", "_blank");
+				HtmlAttributes attributes = link.GetAttributes();
 
-				if (link.Title is null)
-					link.Title = "External Link";
+				if (uri.IsAbsoluteUri is false || uri.Host is "" or "owldomain.org")
+					attributes.AddClass("internal-link");
 				else
-					link.Title += " (External Link)";
+				{
+					attributes.AddClass("external-link");
+					attributes.AddProperty("target", "_blank");
+
+					if (link.Title is null)
+						link.Title = "External Link";
+					else
+						link.Title += " (External Link)";
+				}
 
 				base.Write(renderer, link);
+
 				return;
 			}
 

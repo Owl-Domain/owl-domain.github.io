@@ -12,6 +12,7 @@ public sealed class HtmlBuilder : IDisposable
 
 	#region Properties
 	public IndentedTextWriter Text => _writer;
+	public Queue<string> Elements { get; } = [];
 	#endregion
 
 	#region Constructors
@@ -47,6 +48,9 @@ public sealed class HtmlBuilder : IDisposable
 
 	public void Dispose()
 	{
+		if (Elements.Any())
+			ThrowHelper.ThrowInvalidOperationException($"The builder was still inside of some elements ({string.Join(">", Elements)}).");
+
 		if (_target is not null)
 			WriteTo(_target);
 
@@ -72,6 +76,17 @@ public static class HtmlBuilderExtensions
 	extension(HtmlBuilder builder)
 	{
 		#region Methods
+		public bool IsInHeader() => builder.IsInElement("h1", "h2", "h3", "h4", "h5", "h6");
+		public bool IsInElement(params ReadOnlySpan<string> elements)
+		{
+			foreach (string parent in builder.Elements)
+			{
+				if (elements.Contains(parent))
+					return true;
+			}
+
+			return false;
+		}
 		public HtmlBuilder Meta(
 			string? charset = null,
 			string? name = null,
@@ -136,8 +151,8 @@ public static class HtmlBuilderExtensions
 		{
 			IDisposable section = builder.Block("section", id: id);
 
-			using (builder.Span("a", href: $"#{id}", title: "A link to this section of the page.", endLine: true))
-			using (builder.Span($"h{level}"))
+			using (builder.Span($"h{level}", endLine: true))
+			using (builder.Span("a", href: $"#{id}", title: "A link to this section of the page."))
 				builder.Text.Write(title);
 
 			return section;
@@ -207,6 +222,31 @@ public static class HtmlBuilderExtensions
 		public IDisposable Span(string tag, Dictionary<string, string?> attributes, bool endLine = false) => builder.Element(tag, attributes, isBlock: false, endLine: endLine);
 		public IDisposable Element(string tag, Dictionary<string, string?> attributes, bool isBlock, bool endLine = false)
 		{
+			if (tag is "a" && attributes.TryGetValue("href", out string? href) && href is not null)
+			{
+				string classesText = attributes.GetValueOrDefault("class", "") ?? "";
+				HashSet<string> classes = classesText.Split(",", StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+
+				if (href.StartsWith("#") && builder.IsInHeader())
+				{
+					classes.Add("anchor-link");
+					classes.Add("internal-link");
+				}
+
+				if (Uri.TryCreate(href, UriKind.Absolute, out Uri? uri))
+				{
+					if (uri.Host is "" or "owldomain.org")
+						classes.Add("internal-link");
+					else
+						classes.Add("external-link");
+				}
+
+				if (classes.Any())
+					attributes["class"] = string.Join(", ", classes);
+				else
+					attributes.Remove("class");
+			}
+
 			builder.Text.Write($"<{tag}");
 
 			foreach (KeyValuePair<string, string?> pair in attributes)
@@ -222,8 +262,11 @@ public static class HtmlBuilderExtensions
 			else
 				builder.Text.Write(">");
 
+			builder.Elements.Enqueue(tag);
+
 			return builder.Text.Indented(writer =>
 			{
+				builder.Elements.Dequeue();
 				if (isBlock)
 					writer.WriteLine($"</{tag}>");
 				else
