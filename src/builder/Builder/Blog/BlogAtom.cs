@@ -21,7 +21,7 @@ public static class BlogAtom
 			Id = BlogId,
 			Title = new("OwlDomain blog"),
 			Description = new("A blog for the OwlDomain organisation."),
-			LastUpdatedTime = new(posts.Max(p => p.ModifiedOn))
+			LastUpdatedTime = posts.Any() ? new(posts.Max(p => p.ModifiedOn)) : default
 		};
 
 		return feed;
