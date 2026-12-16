@@ -6,5 +6,6 @@ public sealed class BlogYaml
 	public required string Id { get; set; }
 	public required string Author { get; set; }
 	public required DateTime Date { get; set; }
+	public required DateTime Modified { get; set; }
 	#endregion
 }

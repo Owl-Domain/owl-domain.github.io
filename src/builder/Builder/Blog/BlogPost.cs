@@ -23,6 +23,7 @@ public interface IBlogPost
 	string Id { get; }
 	string Author { get; }
 	DateTime Date { get; }
+	DateTime ModifiedOn { get; }
 	#endregion
 
 	#region Calculated properties
@@ -45,6 +46,7 @@ public sealed class BlogPost : IBlogPost
 	public required string Id { get; init; }
 	public required string Author { get; init; }
 	public required DateTime Date { get; init; }
+	public required DateTime ModifiedOn { get; init; }
 	#endregion
 
 	#region Calculated properties
@@ -84,6 +86,7 @@ public sealed class BlogPost : IBlogPost
 			Id = id,
 			Author = author,
 			Date = date,
+			ModifiedOn = yaml.Modified,
 
 			WordCount = GetWordCount(blogMarkdown.PlainText),
 			Title = blogMarkdown.Title,

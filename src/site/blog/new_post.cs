@@ -25,6 +25,7 @@ static void CreateNewBlogPostFile(string directory, DateTime date)
    text.WriteLine($"id: {Guid.NewGuid():N}");
    text.WriteLine($"author: nightowl");
    text.WriteLine($"date: {date:yyyy-MM-ddTHH:mm:ssZ}");
+   text.WriteLine($"modified: {date:yyyy-MM-ddTHH:mm:ssZ}");
    text.WriteLine("---");
    text.WriteLine();
    text.WriteLine("# Post title");

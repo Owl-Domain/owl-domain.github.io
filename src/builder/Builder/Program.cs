@@ -199,6 +199,8 @@ class Program
 
 		foreach (IBlogPost post in posts)
 			BuildBlog(post, blogOutput);
+
+		BlogAtom.BuildFeeds(posts, blogOutput);
 	}
 	private static void BuildBlogIndex(IReadOnlyCollection<IBlogPost> posts, string output)
 	{
@@ -212,6 +214,22 @@ class Program
 			using (builder.Main())
 			{
 				BuildBlogBreadcrumbs(builder);
+
+				using (builder.Block("p"))
+					builder.Text.WriteLine("Welcome to the OwlDomain blog, here we will be writing down our thoughts about various things, along with posting about major updates that happen to the OwlDomain organisation, or to our products.");
+
+				using (builder.Block("p"))
+				{
+					builder.Text.Write("We also have an ");
+					using (builder.Span("a", href: "/blog/atom.xml", title: "A link to the atom feed for the blog."))
+						builder.Text.Write("atom feed");
+
+					builder.Text.Write(" and an ");
+					using (builder.Span("a", href: "/blog/rss.xml", title: "A link to the rss feed for the blog."))
+						builder.Text.Write("rss feed");
+
+					builder.Text.WriteLine(" available, if you'd like to use those. The atom one is preferable as it's capable of being more optimised.");
+				}
 
 				using (builder.Section("recent-posts", "Recent posts"))
 				{
