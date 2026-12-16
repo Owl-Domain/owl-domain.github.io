@@ -467,7 +467,7 @@ class Program
 		using (HtmlBuilder builder = new(postDirectory, "index.html"))
 		using (builder.DefaultPreamble(
 			title: $"OwlDomain blog - {post.Title}",
-			description: post.Summary))
+			description: post.PlainSummary))
 		{
 			builder.DefaultHeader();
 			using (builder.Main())

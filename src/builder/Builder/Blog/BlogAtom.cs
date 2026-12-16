@@ -117,7 +117,7 @@ public static class SyndicationFeedExtensions
 		{
 			Id = post.Id,
 			Title = new(post.Title),
-			Summary = new(post.Summary),
+			Summary = new(post.PlainSummary),
 			PublishDate = new(post.Date),
 			LastUpdatedTime = new(post.ModifiedOn),
 		};

@@ -30,6 +30,7 @@ public interface IBlogPost
 	int WordCount { get; }
 	string Title { get; }
 	string Summary { get; }
+	string PlainSummary { get; }
 	#endregion
 }
 
@@ -53,6 +54,7 @@ public sealed class BlogPost : IBlogPost
 	public required int WordCount { get; init; }
 	public required string Title { get; init; }
 	public required string Summary { get; init; }
+	public required string PlainSummary { get; init; }
 	#endregion
 
 	#region Functions
@@ -90,7 +92,8 @@ public sealed class BlogPost : IBlogPost
 
 			WordCount = GetWordCount(blogMarkdown.PlainText),
 			Title = blogMarkdown.Title,
-			Summary = blogMarkdown.Summary
+			Summary = blogMarkdown.Summary,
+			PlainSummary = GetPlainSummary(blogMarkdown.Summary)
 		};
 	}
 	#endregion
@@ -173,6 +176,14 @@ public sealed class BlogPost : IBlogPost
 		string title = match.Groups[1].Value;
 
 		return title;
+	}
+	private static string GetPlainSummary(string summary)
+	{
+		summary = summary.ReplaceLineEndings(" ");
+		summary = Regex.Replace(summary, @"<.*?>", "");
+		summary = Regex.Replace(summary, @"\s{2,}", " ");
+
+		return summary;
 	}
 	private static int GetWordCount(string text)
 	{
