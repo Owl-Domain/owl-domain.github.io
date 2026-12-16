@@ -147,9 +147,11 @@ public static class HtmlBuilderExtensions
 			builder.Text.WriteLine($"<!-- {comment} -->");
 			return builder;
 		}
-		public IDisposable Section(string id, string title, int level = 2)
+
+		public IDisposable Article(string id, string title, int level = 2) => builder.Section(id, title, level, tag: "article");
+		public IDisposable Section(string id, string title, int level = 2, string tag = "section")
 		{
-			IDisposable section = builder.Block("section", id: id);
+			IDisposable section = builder.Block(tag, id: id);
 
 			using (builder.Span($"h{level}", endLine: true))
 			using (builder.Span("a", href: $"#{id}", title: "A link to this section of the page."))

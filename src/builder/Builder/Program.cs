@@ -195,6 +195,7 @@ class Program
 		IReadOnlyCollection<IBlogPost> posts = BlogPost.Discover(blogInput);
 
 		BuildBlogIndex(posts, blogOutput);
+		BuildBlogYearIndex(posts, blogOutput);
 
 		foreach (IBlogPost post in posts)
 			BuildBlog(post, blogOutput);
@@ -210,20 +211,14 @@ class Program
 			builder.DefaultHeader();
 			using (builder.Main())
 			{
+				BuildBlogBreadcrumbs(builder);
+
 				using (builder.Section("recent-posts", "Recent posts"))
 				{
 					IBlogPost[] recent = posts.OrderByDescending(p => p.Date).Take(3).ToArray();
 
-					bool hadFirst = false;
 					foreach (IBlogPost post in recent)
-					{
-						if (hadFirst)
-							builder.Rule();
-						else
-							hadFirst = true;
-
 						BuildBlogPostSummary(builder, post);
-					}
 				}
 
 				builder.Rule();
@@ -232,7 +227,7 @@ class Program
 				{
 					using (builder.Block("ol"))
 					{
-						foreach (IGrouping<int, IBlogPost> byYear in posts.GroupBy(p => p.Date.Year))
+						foreach (IGrouping<int, IBlogPost> byYear in posts.GroupBy(p => p.Date.Year).OrderByDescending(g => g.Key))
 						{
 							using (builder.Block("li"))
 							{
@@ -243,15 +238,8 @@ class Program
 
 								using (builder.Block("ol"))
 								{
-									ReadOnlySpan<string> months =
-									[
-										"January", "February", "March",
-										"April", "May", "June",
-										"July", "August", "September",
-										"October", "November", "December"
-									];
-
-									for (int i = 0; i < months.Length; i++)
+									IReadOnlyList<string> months = DateTime.Months;
+									for (int i = 0; i < months.Count; i++)
 									{
 										bool hasMonth = byYear.Any(p => p.Date.Month == i + 1);
 
@@ -280,6 +268,162 @@ class Program
 			builder.DefaultFooter();
 		}
 	}
+	private static void BuildBlogYearIndex(IReadOnlyCollection<IBlogPost> posts, string output)
+	{
+		foreach (IGrouping<int, IBlogPost> byYear in posts.GroupBy(p => p.Date.Year))
+		{
+			int year = byYear.Key;
+			BuildBlogMonthIndex(byYear, Path.Combine(output, $"{year}"));
+
+			using (HtmlBuilder builder = new(output, $"{year}/index.html"))
+			using (builder.DefaultPreamble(
+				title: $"OwlDomain blog - {year}",
+				description: $"A full lists of the OwlDomain blog posts made in {year}.",
+				stylesheets: ["/blog/blog.css"]))
+			{
+				builder.DefaultHeader();
+
+				using (builder.Main())
+				{
+					BuildBlogBreadcrumbs(builder, year);
+
+					using (builder.Article("start", $"Posts in {year}"))
+					{
+						using (builder.Block("ol", id: "month-list"))
+						{
+							foreach (IGrouping<int, IBlogPost> byMonth in byYear.GroupBy(p => p.Date.Month).OrderByDescending(g => g.Key))
+							{
+								int month = byMonth.Key;
+								string monthName = DateTime.Months[month - 1];
+
+								using (builder.Block("li"))
+								{
+									using (builder.Span("h3", endLine: true))
+									using (builder.Span("a", href: $"/blog/{year}/{month}", title: $"A link to the blog posts made in {monthName} {year}."))
+										builder.Text.Write($"In {monthName}");
+
+									using (builder.Block("ol", classes: ["month"]))
+									{
+										foreach (IBlogPost post in byMonth.OrderByDescending(g => g.Date))
+										{
+											using (builder.Block("li"))
+												BuildBlogPostSummary(builder, post);
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+
+				builder.DefaultFooter();
+			}
+		}
+	}
+	private static void BuildBlogBreadcrumbs(HtmlBuilder builder, int? year = null, int? month = null, int? day = null)
+	{
+		using (builder.Block("span", id: "breadcrumbs"))
+		{
+			builder.Text.Write("/");
+			using (builder.Span("a", href: "/blog", title: "A link to the main blog overview."))
+				builder.Text.Write("blog");
+
+			if (year is not null)
+			{
+				builder.Text.Write("/");
+				using (builder.Span("a", href: $"/blog/{year}", title: $"A link to the blog posts made in {year}."))
+					builder.Text.Write($"{year}");
+			}
+
+			if (month is not null)
+			{
+				string monthName = DateTime.Months[month.Value - 1];
+
+				builder.Text.Write("/");
+				using (builder.Span("a", href: $"/blog/{year}/{month}", title: $"A link to the blog posts made in {monthName} {year}."))
+					builder.Text.Write(month);
+			}
+
+			if (day is not null)
+			{
+				Debug.Assert(year is not null);
+				Debug.Assert(month is not null);
+
+				DateTime date = new(year.Value, month.Value, day.Value);
+				string monthName = DateTime.Months[month.Value - 1];
+
+				builder.Text.Write("/");
+				using (builder.Span("a", href: $"/blog/{year}/{month}/{day}", title: $"A link to the blog posts made on {date.ToPrettyDate()}."))
+					builder.Text.Write(day);
+			}
+		}
+	}
+	private static void BuildBlogMonthIndex(IGrouping<int, IBlogPost> byYear, string output)
+	{
+		foreach (IGrouping<int, IBlogPost> byMonth in byYear.GroupBy(p => p.Date.Month))
+		{
+			int year = byYear.Key;
+			int month = byMonth.Key;
+			string monthName = DateTime.Months[month - 1];
+
+			BuildBlogDayIndex(year, byMonth, Path.Combine(output, $"{month}"));
+
+			using (HtmlBuilder builder = new(output, $"{month}/index.html"))
+			using (builder.DefaultPreamble(
+				title: $"OwlDomain blog - {monthName} {year}",
+				description: $"A full lists of the OwlDomain blog posts made in {monthName} {year}.",
+				stylesheets: ["/blog/blog.css"]))
+			{
+				builder.DefaultHeader();
+
+				using (builder.Main())
+				{
+					BuildBlogBreadcrumbs(builder, year, month);
+
+					using (builder.Article("start", $"Posts in {monthName} {year}"))
+					{
+						foreach (IBlogPost post in byMonth.OrderByDescending(p => p.Date))
+							BuildBlogPostSummary(builder, post);
+					}
+				}
+
+				builder.DefaultFooter();
+			}
+		}
+	}
+	private static void BuildBlogDayIndex(int year, IGrouping<int, IBlogPost> byMonth, string output)
+	{
+		foreach (IGrouping<int, IBlogPost> byDay in byMonth.GroupBy(p => p.Date.Day))
+		{
+			int month = byMonth.Key;
+			string monthName = DateTime.Months[month - 1];
+			int day = byDay.Key;
+
+			DateTime date = new(year, month, day);
+
+			using (HtmlBuilder builder = new(output, $"{day}/index.html"))
+			using (builder.DefaultPreamble(
+				title: $"OwlDomain blog - {date.ToPrettyDate()}",
+				description: $"A full lists of the OwlDomain blog posts made on {date.ToPrettyDate()}.",
+				stylesheets: ["/blog/blog.css"]))
+			{
+				builder.DefaultHeader();
+
+				using (builder.Main())
+				{
+					BuildBlogBreadcrumbs(builder, year, month, day);
+
+					using (builder.Article("start", $"Posts on {date.ToPrettyDate()}"))
+					{
+						foreach (IBlogPost post in byMonth.OrderByDescending(p => p.Date))
+							BuildBlogPostSummary(builder, post);
+					}
+				}
+
+				builder.DefaultFooter();
+			}
+		}
+	}
 	static void BuildBlogPostSummary(HtmlBuilder builder, IBlogPost post)
 	{
 		using (builder.Block("article", classes: ["blog-summary"]))
@@ -290,6 +434,8 @@ class Program
 
 			using (builder.Span("time", datetime: $"{post.Date:u}", endLine: true))
 				builder.Text.Write($"{post.Date.ToPrettyDate()}");
+
+			builder.Rule();
 
 			using (builder.Span("p", endLine: true))
 				builder.Text.Write(post.Summary);
@@ -308,6 +454,8 @@ class Program
 			builder.DefaultHeader();
 			using (builder.Main())
 			{
+				BuildBlogBreadcrumbs(builder, post.Date.Year, post.Date.Month, post.Date.Day);
+
 				builder.FromBlogMarkdownFile(post.MarkdownPath);
 			}
 			builder.DefaultFooter();

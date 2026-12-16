@@ -1,5 +1,12 @@
+#month-list,
+#month-list ol {
+	list-style-type: none;
+	padding: 0;
+}
+
 #posts-directory ol {
 	list-style-type: none;
+	padding: 0;
 }
 
 #posts-directory ol ol {
@@ -9,4 +16,24 @@
 
 #posts-directory li:not(:has(a)) {
 	color: #aaaaaa;
+}
+
+.blog-summary {
+	outline: 1px #aaaaaa solid;
+	border-radius: 5px;
+	padding: .5em;
+	margin: 1em;
+}
+
+.blog-summary p {
+	margin: 0;
+}
+
+.blog-summary h1,
+.blog-summary h2,
+.blog-summary h3,
+.blog-summary h4,
+.blog-summary h5,
+.blog-summary h6 {
+	margin: 0;
 }

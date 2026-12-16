@@ -2,6 +2,16 @@ namespace OwlDomain.Website.Builder;
 
 public static class DateExtensions
 {
+	#region Fields
+	private static readonly IReadOnlyList<string> Months =
+	[
+		"January", "February", "March",
+		"April", "May", "June",
+		"July", "August", "September",
+		"October", "November", "December"
+	];
+	#endregion
+
 	extension(DateOnly date)
 	{
 		#region Methods
@@ -19,6 +29,7 @@ public static class DateExtensions
 		public string ToPrettyDate() => $"{date.DayOfWeek}, {date.Day}{date.DaySuffix()} of {date:MMMM}, {date.Year}";
 		#endregion
 	}
+
 	extension(DateTime date)
 	{
 		#region Properties
@@ -28,6 +39,13 @@ public static class DateExtensions
 		#region Methods
 		public string DaySuffix() => date.DateOnly.DaySuffix();
 		public string ToPrettyDate() => date.DateOnly.ToPrettyDate();
+		#endregion
+	}
+
+	extension(DateTime)
+	{
+		#region Properties
+		public static IReadOnlyList<string> Months => Months;
 		#endregion
 	}
 }
