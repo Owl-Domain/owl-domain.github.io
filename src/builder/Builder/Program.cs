@@ -88,6 +88,7 @@ class Program
 		Copy("assets/logo.svg");
 		Copy("assets/ss_soapy_hands.css");
 		Copy("assets/ss_soapy_hands");
+		Copy("assets/external_link.svg");
 
 		Copy("styles/core.css");
 		Copy("index.css");

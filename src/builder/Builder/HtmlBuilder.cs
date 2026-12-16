@@ -181,7 +181,7 @@ public static class HtmlBuilderExtensions
 			TryAdd(title);
 
 			if (classes.Length > 0)
-				TryAdd(string.Join(", ", classes), "class");
+				TryAdd(string.Join(' ', classes), "class");
 
 			return builder.Block(tag, attributes);
 		}
@@ -210,7 +210,7 @@ public static class HtmlBuilderExtensions
 
 			TryAdd(id);
 			if (classes.Length > 0)
-				TryAdd(string.Join(", ", classes), "class");
+				TryAdd(string.Join(' ', classes), "class");
 
 			TryAdd(title);
 			TryAdd(href);
@@ -225,7 +225,7 @@ public static class HtmlBuilderExtensions
 			if (tag is "a" && attributes.TryGetValue("href", out string? href) && href is not null)
 			{
 				string classesText = attributes.GetValueOrDefault("class", "") ?? "";
-				HashSet<string> classes = classesText.Split(",", StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+				HashSet<string> classes = classesText.Split(' ', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
 
 				if (href.StartsWith("#") && builder.IsInHeader())
 				{
@@ -242,7 +242,7 @@ public static class HtmlBuilderExtensions
 				}
 
 				if (classes.Any())
-					attributes["class"] = string.Join(", ", classes);
+					attributes["class"] = string.Join(' ', classes);
 				else
 					attributes.Remove("class");
 			}

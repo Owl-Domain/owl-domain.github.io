@@ -81,7 +81,7 @@ internal sealed class BlogHeadingExtension : IMarkdownExtension
 			renderer.PushIndent("\t");
 
 			WriteHeadingStart(renderer, obj);
-			renderer.Write($"<a href=\"#{id}\" title=\"{title}\" class=\"internal-link, anchor-link\">");
+			renderer.Write($"<a href=\"#{id}\" title=\"{title}\" class=\"internal-link anchor-link\">");
 
 			renderer.WriteLeafInline(obj);
 

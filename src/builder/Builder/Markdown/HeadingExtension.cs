@@ -63,7 +63,7 @@ internal sealed class HeadingExtension : IMarkdownExtension
 			renderer.PushIndent("\t");
 
 			WriteHeadingStart(renderer, obj);
-			renderer.Write($"<a href=\"#{id}\" title=\"Link to this section.\" class=\"internal-link, anchor-link\">");
+			renderer.Write($"<a href=\"#{id}\" title=\"Link to this section.\" class=\"internal-link anchor-link\">");
 
 			renderer.WriteLeafInline(obj);
 

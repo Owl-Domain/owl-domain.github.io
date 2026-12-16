@@ -20,6 +20,26 @@ body {
 	background: #171717;
 }
 
+a.anchor-link::before {
+	content: "# ";
+	color: #aaaaaa;
+	margin-left: -0.8em;
+}
+
+a.anchor-link:not(:hover, :focus)::before {
+	visibility: hidden;
+}
+
+a.external-link::after {
+	content: "";
+	display: inline-block;
+	width: 0.8em;
+	height: 0.8em;
+	margin-left: 0.2em;
+	background-size: 100%;
+	background-image: url("/assets/external_link.svg");
+}
+
 #skip-link:focus {
 	top: 0;
 }
