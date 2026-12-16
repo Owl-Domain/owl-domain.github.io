@@ -3,6 +3,7 @@ main {
 	flex-grow: 1;
 	justify-content: center;
 	align-items: center;
+	font-family: "SS Soapy Hands";
 }
 
 main p {
