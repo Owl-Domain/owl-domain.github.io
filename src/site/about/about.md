@@ -65,6 +65,16 @@ point for our eventual successors, who would hopefully take on the same
 strategy.
 
 
+## Redesign, not recreate {#redesign}
+
+OwlDomain is a firm believer that too much of the software and systems out there
+in the world are simply recreations, stale regurgitations and reimplementations
+with minor tweaks and changes. It's as if barely anyone is interested in being
+creative, and completely redesigning the things that we are used to. We will not
+be like that. Whenever possible we will be thinking of new ways and approaches
+to design unique software and services.
+
+
 ## Contact us {#contact-us}
 
 If this organisation is something that seems interesting to you, and you'd like
