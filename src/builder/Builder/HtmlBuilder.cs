@@ -369,9 +369,11 @@ public static class HtmlBuilderExtensions
 		public HtmlBuilder Styles(params ReadOnlySpan<string> stylesheets)
 		{
 			builder.Text.WriteLine();
-			builder.Comment("Stylesheets");
-
-			builder.HeadLink(href: "/styles/core.css", rel: "stylesheet");
+			builder
+				.Comment("Stylesheets")
+				.Meta(name: "color-scheme", content: "dark")
+				.HeadLink(href: "/styles/core.css", rel: "stylesheet")
+			;
 
 			foreach (string link in stylesheets)
 				builder.HeadLink(href: link, rel: "stylesheet");
