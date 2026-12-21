@@ -48,10 +48,6 @@ internal sealed class FileLinkExtension(FileLinkOptions options) : IMarkdownExte
 					else
 						link.Title += " (External Link)";
 				}
-
-				base.Write(renderer, link);
-
-				return;
 			}
 
 			url = Path.GetFullPath(url, options.Directory);
